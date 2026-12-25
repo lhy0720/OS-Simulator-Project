@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 3: Page Replacement — Operating System Lab</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-icon">OS</span>
+        <span>Operating System Lab</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="../index.html">← 返回首頁</a>
+        <a class="nav-pill" href="../task1/index.html">Task 1: CPU 排程</a>
+        <a class="nav-pill " href="../task2/index.html">Task 2: 程序同步</a>
+        <a class="nav-pill active" href="../task3/index.html">Task 3: 頁面置換</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card" style="max-width:680px;margin:40px auto;text-align:center;padding:36px 28px;">
+      <span class="badge badge-purple" style="margin-bottom:12px;">Task 3 · 建置中</span>
+      <h1 style="margin:0 0 8px;font-size:24px;">Page Replacement（頁面置換模擬器）</h1>
+      <p style="color:var(--text-muted);margin:0 0 18px;">此模擬器將在下一個 Commit 階段實作完成，預計包含以下功能：</p>
+      <ul style="text-align:left;max-width:460px;margin:0 auto 24px;color:#334155;">
+        <li>自訂 Reference String 與 Frame 數量，支援 FIFO、LRU 與 Clock 演算法</li>
+        <li>每一步標註 Page Hit / Fault 與「為什麼這個頁面被踢掉」的決策理由</li>
+        <li>提供 LRU 最近使用順序條與 FIFO vs. LRU 雙軌同場對照</li>
+        <li>內建 Belady's Anomaly 經典案例驗證（Frame 3 vs. Frame 4）</li>
+      </ul>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../index.html">← 返回首頁</a>
+        <a class="btn btn-outline" href="../task1/index.html">先體驗 Task 1：CPU 排程</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

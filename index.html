@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operating System Lab — 創意作業系統互動模擬器</title>
+  <link rel="stylesheet" href="./shared/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon">OS</span>
+        <span>Operating System Lab</span>
+      </a>
+      <nav class="nav-links" aria-label="主導覽">
+        <a class="nav-pill active" href="./index.html">首頁</a>
+        <a class="nav-pill" href="./task1/index.html">Task 1: CPU 排程</a>
+        <a class="nav-pill" href="./task2/index.html">Task 2: 程序同步</a>
+        <a class="nav-pill" href="./task3/index.html">Task 3: 頁面置換</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div style="margin-bottom:10px;">
+        <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">作業系統彈性學習週專題</span>
+      </div>
+      <h1>創意作業系統互動模擬器</h1>
+      <p>將課本中抽象的 <strong>CPU 排程</strong>、<strong>程序同步</strong> 與 <strong>頁面置換</strong> 轉化為可單步操作、附帶白話決策解說的互動實驗室，透過「親手改參數、觀察每一步的 OS 決定」來真正看懂作業系統核心原理。</p>
+    </section>
+
+    <section class="task-grid" aria-label="三大模擬器入口">
+      <!-- Task 1 -->
+      <article class="task-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-blue">Task 1 · 已完成</span>
+            <span class="badge badge-green">Ready</span>
+          </div>
+          <h2>CPU Scheduling</h2>
+          <p class="subtitle">CPU 排程透視器（FCFS / SJF / Round Robin）</p>
+          <ul class="task-features">
+            <li>自訂 Arrival Time、Burst Time 與 RR Time Quantum</li>
+            <li>動態時間軸播放器：即時透視 Ready Queue、CPU 執行槽與決策原因</li>
+            <li>三演算法同場比較 ＋ 一鍵體驗「護衛效應 (Convoy Effect)」</li>
+          </ul>
+        </div>
+        <a class="btn btn-primary" href="./task1/index.html">進入模擬器 →</a>
+      </article>
+
+      <!-- Task 2 -->
+      <article class="task-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-teal">Task 2 · 開發排程中</span>
+            <span class="badge badge-amber">Next</span>
+          </div>
+          <h2>Process Synchronization</h2>
+          <p class="subtitle">程序同步與 Race Condition 顯微鏡</p>
+          <ul class="task-features">
+            <li>雙執行緒共用 counter，逐步執行 LOAD / ADD / STORE</li>
+            <li>對照「無鎖 (Lost Update: 0 → 1)」與「Mutex 鎖定 (0 → 2)」</li>
+            <li>視覺化暫存器流向、鎖持有者標記與 Waiting Queue 阻塞狀態</li>
+          </ul>
+        </div>
+        <a class="btn btn-outline" href="./task2/index.html">進入模擬器 →</a>
+      </article>
+
+      <!-- Task 3 -->
+      <article class="task-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge badge-purple">Task 3 · 開發排程中</span>
+            <span class="badge badge-gray">Planned</span>
+          </div>
+          <h2>Page Replacement</h2>
+          <p class="subtitle">分頁置換決策透視器（FIFO / LRU / Clock）</p>
+          <ul class="task-features">
+            <li>自訂 Reference String 與 Frame 數量，統計 Hit / Fault</li>
+            <li>標示每個 Frame 被置換的原因與 LRU 最近使用順序條</li>
+            <li>雙軌比較 FIFO vs. LRU 差異 ＋ Belady's Anomaly 驗證</li>
+          </ul>
+        </div>
+        <a class="btn btn-outline" href="./task3/index.html">進入模擬器 →</a>
+      </article>
+    </section>
+
+    <section class="info-strip" aria-label="設計理念">
+      <div class="info-box">
+        <strong>💡 白話決策解說 (Live Narrator)</strong>
+        <span>每執行一步，畫面上方即時解釋 OS 為何做出該選擇，不只看動畫更懂原理。</span>
+      </div>
+      <div class="info-box">
+        <strong>🧪 經典考題情境一鍵載入</strong>
+        <span>內建 Convoy Effect、Lost Update、Belady's Anomaly 等必考案例，秒速驗證課本理論。</span>
+      </div>
+      <div class="info-box">
+        <strong>⚡ 純前端零依賴架構</strong>
+        <span>以 HTML / CSS / 原生 JavaScript 開發，打開瀏覽器或 GitHub Pages 即可直接互動。</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Operating System Interactive Simulator Lab · Built with HTML, CSS &amp; Vanilla JavaScript
+  </footer>
+</body>
+</html>

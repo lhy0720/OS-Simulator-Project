@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 2: Process Synchronization — Operating System Lab</title>
+  <link rel="stylesheet" href="../shared/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-icon">OS</span>
+        <span>Operating System Lab</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="../index.html">← 返回首頁</a>
+        <a class="nav-pill" href="../task1/index.html">Task 1: CPU 排程</a>
+        <a class="nav-pill active" href="../task2/index.html">Task 2: 程序同步</a>
+        <a class="nav-pill " href="../task3/index.html">Task 3: 頁面置換</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card" style="max-width:680px;margin:40px auto;text-align:center;padding:36px 28px;">
+      <span class="badge badge-teal" style="margin-bottom:12px;">Task 2 · 建置中</span>
+      <h1 style="margin:0 0 8px;font-size:24px;">Process Synchronization（程序同步模擬器）</h1>
+      <p style="color:var(--text-muted);margin:0 0 18px;">此模擬器將在下一個 Commit 階段實作完成，預計包含以下功能：</p>
+      <ul style="text-align:left;max-width:460px;margin:0 auto 24px;color:#334155;">
+        <li>T1 / T2 雙執行緒共用 counter，手動單步選擇 LOAD / ADD / STORE</li>
+        <li>視覺化主記憶體共享值與各 Thread 內部暫存器數值流向</li>
+        <li>提供「無鎖」與「Mutex」模式，一鍵重現 Lost Update (0→1) 與同步驗證 (0→2)</li>
+        <li>顯示鎖持有者徽章與 Waiting Queue（阻塞等待區）</li>
+      </ul>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="../index.html">← 返回首頁</a>
+        <a class="btn btn-outline" href="../task1/index.html">先體驗 Task 1：CPU 排程</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
