@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 1: CPU Scheduling 互動模擬器 — Operating System Lab</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <style>
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .page-header h1 { margin: 4px 0 4px; font-size: 24px; }
+    .page-header p { margin: 0; color: var(--text-muted); font-size: 14.5px; }
+
+    .layout-top {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .layout-top { grid-template-columns: 1fr; }
+    }
+
+    /* Preset buttons */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Algorithm tabs */
+    .algo-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .algo-tab {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .algo-tab small {
+      display: block;
+      font-weight: 500;
+      font-size: 11.5px;
+      margin-top: 2px;
+    }
+    .algo-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+
+    .quantum-box {
+      background: #f8fafc;
+      border: 1px dashed #93c5fd;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .quantum-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .quantum-row input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--primary);
+    }
+    .quantum-hint {
+      font-size: 12.8px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .algo-explain {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 10px 13px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    /* Live Narrator Banner */
+    .narrator {
+      background: linear-gradient(90deg, #eff6ff, #f0fdfa);
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .narrator-time {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .narrator-text {
+      font-size: 14.5px;
+      color: #0f172a;
+    }
+    .narrator-text strong { color: #1d4ed8; }
+
+    /* Live CPU & Queue Stage */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) {
+      .stage-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .zone {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+    }
+    .zone-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .zone-cpu {
+      background: #fff;
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-content: flex-start;
+    }
+    .proc-chip {
+      display: inline-flex;
+      flex-direction: column;
+      padding: 5px 10px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.25;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .proc-chip small {
+      font-weight: 500;
+      font-size: 11px;
+      opacity: 0.92;
+    }
+    .proc-chip.muted {
+      background: #e2e8f0 !important;
+      color: #475569;
+      box-shadow: none;
+    }
+    .cpu-active-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .cpu-idle-card {
+      padding: 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+      text-align: center;
+      font-weight: 700;
+      border: 1px dashed #cbd5e1;
+    }
+    .q-meter {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .q-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .q-bar-fill {
+      height: 100%;
+      background: var(--amber);
+      transition: width 0.2s;
+    }
+
+    /* Playback controls */
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .player-scrubber {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--primary);
+    }
+
+    /* Gantt Chart */
+    .gantt-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .gantt-track {
+      display: flex;
+      align-items: stretch;
+      min-height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+    }
+    .gantt-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      position: relative;
+      border-right: 1px solid rgba(255,255,255,0.35);
+      transition: filter 0.15s, opacity 0.15s;
+      user-select: none;
+      padding: 4px 2px;
+    }
+    .gantt-block:last-child { border-right: none; }
+    .gantt-block small { font-size: 11px; font-weight: 500; opacity: 0.9; }
+    .gantt-block.idle {
+      background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 6px, #f1f5f9 6px, #f1f5f9 12px);
+      color: #64748b;
+    }
+    .gantt-block.future { opacity: 0.32; }
+    .gantt-block.current {
+      outline: 3px solid #0f172a;
+      outline-offset: -3px;
+      z-index: 2;
+      filter: brightness(1.06);
+    }
+
+    .gantt-ticks {
+      display: flex;
+      position: relative;
+      height: 22px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .gantt-tick-cell {
+      position: relative;
+    }
+    .gantt-tick-start {
+      position: absolute;
+      left: 0;
+      top: 4px;
+      transform: translateX(-25%);
+    }
+    .gantt-tick-end {
+      position: absolute;
+      right: 0;
+      top: 4px;
+      transform: translateX(25%);
+    }
+
+    /* Metrics Summary */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .metric-val { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .metric-sub { font-size: 11.5px; color: #64748b; }
+
+    /* Compare Grid */
+    .compare-panel {
+      display: none;
+    }
+    .compare-panel.open {
+      display: block;
+    }
+    .compare-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .compare-row.winner {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .mini-gantt {
+      display: flex;
+      height: 30px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+    .mini-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mini-seg.idle {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .proc-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .input-num {
+      width: 72px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-icon">OS</span>
+        <span>Operating System Lab</span>
+      </a>
+      <nav class="nav-links" aria-label="任務導覽">
+        <a class="nav-pill" href="../index.html">← 返回首頁</a>
+        <a class="nav-pill active" href="./index.html">Task 1: CPU 排程</a>
+        <a class="nav-pill" href="../task2/index.html">Task 2: 程序同步</a>
+        <a class="nav-pill" href="../task3/index.html">Task 3: 頁面置換</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <span class="badge badge-blue">Task 1 · CPU Scheduling</span>
+        <h1>CPU 排程互動透視器</h1>
+        <p>調整程序到達時間與執行時間，透過時間軸觀察 <strong>Ready Queue</strong> 排隊變化、<strong>Gantt Chart</strong> 與三種排程演算法的等待時間差異。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-soft" id="btn-compare-toggle">📊 三演算法同場比較</button>
+        <a class="btn btn-outline" href="../index.html">← 返回首頁</a>
+      </div>
+    </div>
+
+    <!-- Step 1: Input & Controls -->
+    <div class="layout-top">
+      <!-- Process Input Table -->
+      <section class="card">
+        <div class="card-title">
+          <span>1. 程序清單設定 (Processes)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" id="btn-add-proc">＋ 新增程序</button>
+            <button class="btn btn-outline btn-sm" id="btn-random">🎲 隨機產生</button>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="教學預設情境">
+          <span style="font-size:12.5px;color:var(--text-muted);align-self:center;font-weight:600;">經典情境：</span>
+          <button class="btn btn-outline btn-sm" data-preset="convoy">🐢 護衛效應 (Convoy Effect)</button>
+          <button class="btn btn-outline btn-sm" data-preset="idle">⏸️ 交錯到達＋CPU 閒置</button>
+          <button class="btn btn-outline btn-sm" data-preset="quantum">⏱️ RR 時間片權衡</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>程序 ID</th>
+                <th>Arrival Time (到達)</th>
+                <th>Burst Time (執行)</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="proc-tbody"></tbody>
+          </table>
+        </div>
+        <div id="input-error" style="color:var(--rose);font-size:13px;margin-top:8px;display:none;"></div>
+      </section>
+
+      <!-- Algorithm Settings -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. 選擇排程演算法</span>
+        </div>
+
+        <div class="algo-tabs" role="tablist">
+          <button class="algo-tab active" data-algo="FCFS">
+            FCFS
+            <small>先到先服務</small>
+          </button>
+          <button class="algo-tab" data-algo="SJF">
+            SJF (非搶先)
+            <small>最短工作優先</small>
+          </button>
+          <button class="algo-tab" data-algo="RR">
+            Round Robin
+            <small>時間輪轉</small>
+          </button>
+        </div>
+
+        <div class="quantum-box" id="quantum-box" style="display:none;">
+          <div class="quantum-row">
+            <label for="quantum-range" style="font-weight:700;font-size:14px;">Time Quantum (時間片)：</label>
+            <input type="range" id="quantum-range" min="1" max="10" value="2">
+            <input type="number" id="quantum-num" min="1" max="50" value="2" class="input-num">
+          </div>
+          <div class="quantum-hint" id="quantum-hint">
+            提示：試著把 Quantum 調小 (1) 與調大 (10)，觀察 Context Switch 次數與平均等待時間的變化。
+          </div>
+        </div>
+
+        <div class="algo-explain" id="algo-explain"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-run" style="flex:1;">▶ 重新計算並從 t = 0 開始</button>
+          <button class="btn btn-outline" id="btn-jump-end">⏭ 跳至完整結果</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Comparison Panel (Creative Feature) -->
+    <section class="card compare-panel" id="compare-panel">
+      <div class="card-title">
+        <span>📊 三演算法同場對照（相同輸入下 FCFS vs. SJF vs. RR）</span>
+        <button class="btn btn-outline btn-sm" id="btn-close-compare">收合比較</button>
+      </div>
+      <div id="compare-insight" class="algo-explain" style="border-left-color:var(--emerald);background:#ecfdf5;"></div>
+      <div id="compare-body"></div>
+    </section>
+
+    <!-- Step 2: Interactive Timeline & Live CPU/Queue Stage -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. 排程過程即時透視（Ready Queue ＋ CPU 執行槽）</span>
+        <span class="badge badge-gray" id="timeline-status">t = 0 / 0</span>
+      </div>
+
+      <!-- Live Narrator -->
+      <div class="narrator" role="status" aria-live="polite">
+        <span class="narrator-time" id="narrator-time">t = 0</span>
+        <div class="narrator-text" id="narrator-text">按下播放或單步按鈕，觀察作業系統的每一步排程決策。</div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="player-controls">
+        <button class="btn btn-outline btn-sm" id="btn-prev" title="上一步">⏮ 上一步</button>
+        <button class="btn btn-primary btn-sm" id="btn-play">▶ 自動播放</button>
+        <button class="btn btn-outline btn-sm" id="btn-next" title="下一步">下一步 ⏭</button>
+        <input type="range" class="player-scrubber" id="time-scrubber" min="0" max="0" value="0" aria-label="時間軸拉桿">
+        <label style="font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:6px;">
+          速度
+          <select id="speed-select">
+            <option value="1100">慢 (教學)</option>
+            <option value="650" selected>正常</option>
+            <option value="280">快</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- 4 Live Zones -->
+      <div class="stage-grid">
+        <div class="zone">
+          <div class="zone-title"><span>⏳ 尚未到達</span><span id="cnt-future">0</span></div>
+          <div class="chip-list" id="zone-future"></div>
+        </div>
+        <div class="zone">
+          <div class="zone-title"><span>📋 Ready Queue（排隊中）</span><span id="cnt-ready">0</span></div>
+          <div class="chip-list" id="zone-ready"></div>
+        </div>
+        <div class="zone zone-cpu">
+          <div class="zone-title"><span style="color:var(--primary);">⚡ CPU 執行中</span><span id="cpu-badge">IDLE</span></div>
+          <div id="zone-cpu"></div>
+        </div>
+        <div class="zone">
+          <div class="zone-title"><span>✅ 已完成</span><span id="cnt-done">0</span></div>
+          <div class="chip-list" id="zone-done"></div>
+        </div>
+      </div>
+
+      <!-- Gantt Chart -->
+      <div style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <strong style="font-size:14.5px;">Gantt Chart（甘特圖 — 點擊任意區塊可跳轉至該時間點）</strong>
+          <span style="font-size:12.5px;color:var(--text-muted);">深色外框代表目前所在時間 t</span>
+        </div>
+        <div class="gantt-scroll">
+          <div class="gantt-track" id="gantt-track"></div>
+          <div class="gantt-ticks" id="gantt-ticks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Metrics & Detailed Table -->
+    <section class="card">
+      <div class="card-title">
+        <span>4. 效能統計與逐項驗算表</span>
+        <span style="font-size:12.5px;color:var(--text-muted);font-weight:500;">公式：TAT = CT − AT ｜ WT = TAT − BT</span>
+      </div>
+
+      <div class="metrics-grid" id="metrics-grid"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>程序</th>
+              <th>Arrival (AT)</th>
+              <th>Burst (BT)</th>
+              <th>Start (首次開始)</th>
+              <th>Completion (CT)</th>
+              <th>Turnaround (TAT)</th>
+              <th>Waiting (WT)</th>
+              <th>Response (RT)</th>
+            </tr>
+          </thead>
+          <tbody id="result-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Task 1: CPU Scheduling Simulator · <a href="../index.html">返回 Operating System Lab 首頁</a>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
