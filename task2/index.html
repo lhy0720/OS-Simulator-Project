@@ -3,8 +3,425 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Task 2: Process Synchronization — Operating System Lab</title>
+  <title>Task 2: Process Synchronization 程序同步模擬器 — Operating System Lab</title>
   <link rel="stylesheet" href="../shared/style.css">
+  <style>
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .page-header h1 { margin: 4px 0 4px; font-size: 24px; }
+    .page-header p { margin: 0; color: var(--text-muted); font-size: 14.5px; }
+
+    /* Mode & Controls Bar */
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .control-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .mode-btn strong { display: block; font-size: 14.5px; color: var(--text); }
+    .mode-btn small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .mode-btn.active-nolock {
+      border-color: var(--rose);
+      background: #fff1f2;
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.12);
+    }
+    .mode-btn.active-nolock strong { color: #be123c; }
+    .mode-btn.active-mutex {
+      border-color: var(--emerald);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+    }
+    .mode-btn.active-mutex strong { color: #047857; }
+
+    .param-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.8px;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .param-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .param-row input[type="number"] {
+      width: 68px;
+      text-align: center;
+      padding: 4px 6px;
+    }
+
+    .demo-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Live Narrator */
+    .narrator {
+      background: linear-gradient(90deg, #eff6ff, #f0fdfa);
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .narrator.warn {
+      background: linear-gradient(90deg, #fff1f2, #fffbeb);
+      border-color: #fecdd3;
+      border-left-color: var(--rose);
+    }
+    .narrator.ok {
+      background: linear-gradient(90deg, #ecfdf5, #f0fdfa);
+      border-color: #a7f3d0;
+      border-left-color: var(--emerald);
+    }
+    .narrator-step {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .narrator.warn .narrator-step { background: var(--rose); }
+    .narrator.ok .narrator-step { background: var(--emerald); }
+    .narrator-text { font-size: 14.5px; color: var(--text); }
+
+    /* Main 3-Column Microscope Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 0.95fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .thread-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .thread-card.t1-theme { border-top: 5px solid #2563eb; }
+    .thread-card.t2-theme { border-top: 5px solid #0d9488; }
+    .thread-card.has-lock {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+    .thread-card.is-blocked {
+      border-color: var(--amber);
+      background: #fffbeb;
+    }
+    .thread-card.is-done {
+      background: #f8fafc;
+      opacity: 0.92;
+    }
+
+    .thread-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .thread-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    /* Register Box */
+    .reg-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .reg-box.flash {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+    .reg-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .reg-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    /* Instruction list */
+    .inst-list {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .inst-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #334155;
+      transition: all 0.15s;
+    }
+    .inst-item.cs-line {
+      border-left: 4px solid #f59e0b;
+    }
+    .inst-item.next-inst {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: #1d4ed8;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.12);
+    }
+    .inst-item.blocked-inst {
+      background: #fef3c7;
+      border-color: var(--amber);
+      color: #92400e;
+      font-weight: 700;
+    }
+    .inst-item.done-inst {
+      background: #f1f5f9;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+    .inst-tag {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .step-btn-t1 { background: #2563eb; color: #fff; width: 100%; padding: 11px; font-size: 14.5px; }
+    .step-btn-t1:hover:not(:disabled) { background: #1d4ed8; }
+    .step-btn-t2 { background: #0d9488; color: #fff; width: 100%; padding: 11px; font-size: 14.5px; }
+    .step-btn-t2:hover:not(:disabled) { background: #0f766e; }
+
+    /* Center Shared Memory & Mutex Column */
+    .memory-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .mem-counter-box {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .mem-counter-box.flash-ok { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.45); }
+    .mem-counter-box.flash-err { box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.55); }
+    .mem-sub { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    .mem-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 4px 0;
+      color: #38bdf8;
+    }
+    .mem-meta {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    .bus-flow {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bus-flow.flow-load { background: #eff6ff; color: #1d4ed8; }
+    .bus-flow.flow-store { background: #ecfdf5; color: #047857; }
+    .bus-flow.flow-lost { background: #fff1f2; color: #be123c; border: 1px solid #fda4af; }
+
+    .mutex-panel {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+    }
+    .mutex-panel.locked {
+      border-color: var(--amber);
+      background: #fffbeb;
+    }
+    .mutex-panel.disabled-panel {
+      border-style: dashed;
+      background: #f8fafc;
+      color: var(--text-muted);
+    }
+    .mutex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .wait-queue-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+    }
+    .wq-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .wq-chip {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+    }
+
+    /* Verdict Alert */
+    .verdict-box {
+      display: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      font-size: 14.5px;
+    }
+    .verdict-box.show { display: block; }
+    .verdict-box.err {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      color: #881337;
+    }
+    .verdict-box.ok {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #064e3b;
+    }
+    .verdict-box.lucky {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    /* Trace Table */
+    .trace-wrap {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .trace-wrap table td { text-align: center; font-size: 13.5px; }
+    .trace-wrap table td.left-cell { text-align: left; }
+    tr.row-lost td { background: #fff1f2 !important; color: #9f1239; font-weight: 600; }
+    tr.row-blocked td { background: #fffbeb !important; color: #92400e; }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -13,31 +430,241 @@
         <span class="brand-icon">OS</span>
         <span>Operating System Lab</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="任務導覽">
         <a class="nav-pill" href="../index.html">← 返回首頁</a>
         <a class="nav-pill" href="../task1/index.html">Task 1: CPU 排程</a>
-        <a class="nav-pill active" href="../task2/index.html">Task 2: 程序同步</a>
-        <a class="nav-pill " href="../task3/index.html">Task 3: 頁面置換</a>
+        <a class="nav-pill active" href="./index.html">Task 2: 程序同步</a>
+        <a class="nav-pill" href="../task3/index.html">Task 3: 頁面置換</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <div class="card" style="max-width:680px;margin:40px auto;text-align:center;padding:36px 28px;">
-      <span class="badge badge-teal" style="margin-bottom:12px;">Task 2 · 建置中</span>
-      <h1 style="margin:0 0 8px;font-size:24px;">Process Synchronization（程序同步模擬器）</h1>
-      <p style="color:var(--text-muted);margin:0 0 18px;">此模擬器將在下一個 Commit 階段實作完成，預計包含以下功能：</p>
-      <ul style="text-align:left;max-width:460px;margin:0 auto 24px;color:#334155;">
-        <li>T1 / T2 雙執行緒共用 counter，手動單步選擇 LOAD / ADD / STORE</li>
-        <li>視覺化主記憶體共享值與各 Thread 內部暫存器數值流向</li>
-        <li>提供「無鎖」與「Mutex」模式，一鍵重現 Lost Update (0→1) 與同步驗證 (0→2)</li>
-        <li>顯示鎖持有者徽章與 Waiting Queue（阻塞等待區）</li>
-      </ul>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a class="btn btn-primary" href="../index.html">← 返回首頁</a>
-        <a class="btn btn-outline" href="../task1/index.html">先體驗 Task 1：CPU 排程</a>
+    <div class="page-header">
+      <div>
+        <span class="badge badge-teal">Task 2 · Process Synchronization</span>
+        <h1>程序同步與 Race Condition 顯微鏡</h1>
+        <p>把高階語言的一行 <code>counter++</code> 拆解為 <strong>LOAD → ADD → STORE</strong>，親手控制 T1、T2 的交錯順序，觀察 <strong>Lost Update</strong> 與 <strong>Mutex 鎖定</strong> 的運作原理。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn btn-outline" href="../index.html">← 返回首頁</a>
       </div>
     </div>
+
+    <!-- Top Controls: Mode + Presets -->
+    <div class="control-grid">
+      <section class="card">
+        <div class="card-title"><span>1. 選擇同步模式與初始參數</span></div>
+        <div class="mode-switch">
+          <button class="mode-btn active-nolock" id="btn-mode-nolock">
+            <strong>🔓 無鎖模式 (No Lock)</strong>
+            <small>直接執行 LOAD / ADD / STORE，可能發生 Race Condition</small>
+          </button>
+          <button class="mode-btn" id="btn-mode-mutex">
+            <strong>🛡️ Mutex 互斥鎖模式</strong>
+            <small>進出 Critical Section 前須 LOCK / UNLOCK，保證互斥</small>
+          </button>
+        </div>
+        <div class="param-row">
+          <label>
+            初值 counter =
+            <input type="number" id="init-counter" value="0" min="-99" max="99">
+          </label>
+          <label>
+            T1 操作：
+            <select id="t1-op">
+              <option value="1" selected>counter++ (+1)</option>
+              <option value="-1">counter-- (-1)</option>
+            </select>
+          </label>
+          <label>
+            T2 操作：
+            <select id="t2-op">
+              <option value="1" selected>counter++ (+1)</option>
+              <option value="-1">counter-- (-1)</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>2. 經典教學劇本（一鍵自動演示）</span></div>
+        <div class="demo-btns">
+          <button class="btn btn-soft btn-sm" id="demo-lost" style="background:#fff1f2;color:#be123c;border-color:#fda4af;">💥 重現 Lost Update (0 → 1)</button>
+          <button class="btn btn-soft btn-sm" id="demo-mutex" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;">🛡️ 啟用 Mutex 驗證 (0 → 2)</button>
+          <button class="btn btn-outline btn-sm" id="demo-lucky">🍀 無鎖未交錯（運氣好得 2）</button>
+          <button class="btn btn-outline btn-sm" id="demo-ch06">📚 課本 Ch06 (+1 與 -1，初值 5)</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btn-undo" disabled>↩ 撤銷上一步</button>
+            <button class="btn btn-outline btn-sm" id="btn-reset">🔄 重置模擬</button>
+            <button class="btn btn-outline btn-sm" id="btn-stop-demo" style="display:none;color:var(--rose);border-color:#fda4af;">⏹ 停止演示</button>
+          </div>
+          <label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+            演示速度
+            <select id="demo-speed" style="padding:3px 6px;font-size:12.5px;">
+              <option value="1200">慢 (教學)</option>
+              <option value="800" selected>正常</option>
+              <option value="400">快</option>
+            </select>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- Live Narrator -->
+    <div class="narrator" id="narrator-box" role="status" aria-live="polite">
+      <span class="narrator-step" id="narrator-step">Step 0</span>
+      <div class="narrator-text" id="narrator-text">請手動點擊下方 <strong>T1</strong> 或 <strong>T2</strong> 的執行按鈕自由交錯步驟，或點選上方「一鍵自動演示」。</div>
+    </div>
+
+    <!-- Final Verdict Banner -->
+    <div class="verdict-box" id="verdict-box"></div>
+
+    <!-- 3-Column Interactive Stage -->
+    <section class="stage" aria-label="執行緒與共享記憶體視覺化區域">
+      <!-- Thread 1 -->
+      <article class="thread-card t1-theme" id="card-T1">
+        <div>
+          <div class="thread-head">
+            <div class="thread-title">
+              <span style="color:#2563eb;">Thread 1 (T1)</span>
+              <span class="lock-pill" id="lock-pill-T1" style="display:none;">🔑 持有 Mutex</span>
+            </div>
+            <span class="badge badge-blue" id="state-T1">READY</span>
+          </div>
+
+          <div class="reg-box" id="reg-box-T1">
+            <div>
+              <div class="reg-label">區域暫存器 R1 (Local Register)</div>
+              <small style="color:#64748b;font-size:11.5px;">僅 T1 看得見的工作複本</small>
+            </div>
+            <div class="reg-val" id="reg-val-T1">—</div>
+          </div>
+
+          <ul class="inst-list" id="inst-list-T1"></ul>
+        </div>
+        <button class="btn step-btn-t1" id="btn-step-T1">▶ 讓 T1 執行下一步</button>
+      </article>
+
+      <!-- Shared Memory & Mutex Gate -->
+      <article class="memory-card">
+        <div style="text-align:center;font-weight:800;font-size:14px;color:var(--text-muted);letter-spacing:0.04em;">
+          MAIN MEMORY（共享記憶體）
+        </div>
+
+        <div class="mem-counter-box" id="mem-counter-box">
+          <div class="mem-sub">Shared Variable: counter</div>
+          <div class="mem-num" id="shared-val">0</div>
+          <div class="mem-meta">
+            <span>初值：<strong id="meta-init">0</strong></span>
+            <span>正確預期值：<strong id="meta-expected">2</strong></span>
+          </div>
+        </div>
+
+        <div class="bus-flow" id="bus-flow">等待執行指令…</div>
+
+        <div class="mutex-panel disabled-panel" id="mutex-panel">
+          <div class="mutex-head">
+            <span id="mutex-title">🔓 Mutex 未啟用（無鎖模式）</span>
+            <span class="badge badge-gray" id="mutex-val-badge">OFF</span>
+          </div>
+          <div id="mutex-desc" style="font-size:12.8px;">
+            兩個 Thread 可隨時同時進入 Critical Section，沒有任何互斥保護。
+          </div>
+          <div class="wait-queue-box" id="wait-queue-box" style="display:none;">
+            <strong>📋 Waiting Queue（阻塞等待佇列）：</strong>
+            <div class="wq-chips" id="wq-chips">
+              <span style="color:#94a3b8;">目前無人等待</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Thread 2 -->
+      <article class="thread-card t2-theme" id="card-T2">
+        <div>
+          <div class="thread-head">
+            <div class="thread-title">
+              <span style="color:#0d9488;">Thread 2 (T2)</span>
+              <span class="lock-pill" id="lock-pill-T2" style="display:none;">🔑 持有 Mutex</span>
+            </div>
+            <span class="badge badge-teal" id="state-T2">READY</span>
+          </div>
+
+          <div class="reg-box" id="reg-box-T2">
+            <div>
+              <div class="reg-label">區域暫存器 R2 (Local Register)</div>
+              <small style="color:#64748b;font-size:11.5px;">僅 T2 看得見的工作複本</small>
+            </div>
+            <div class="reg-val" id="reg-val-T2">—</div>
+          </div>
+
+          <ul class="inst-list" id="inst-list-T2"></ul>
+        </div>
+        <button class="btn step-btn-t2" id="btn-step-T2">▶ 讓 T2 執行下一步</button>
+      </article>
+    </section>
+
+    <!-- Execution Trace Log -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. 逐步執行歷程表（對照課本機器指令交錯表）</span>
+        <span class="badge badge-gray" id="trace-count">0 步</span>
+      </div>
+      <div class="trace-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>執行緒</th>
+              <th>指令</th>
+              <th>R1</th>
+              <th>R2</th>
+              <th>共享 counter</th>
+              <th>Mutex 持有者</th>
+              <th style="text-align:left;">發生事件與原理說明</th>
+            </tr>
+          </thead>
+          <tbody id="trace-tbody">
+            <tr><td colspan="8" style="color:#94a3b8;padding:18px;">尚未開始執行，請點擊上方 T1 或 T2 執行第一步。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Experiment Comparison Log -->
+    <section class="card">
+      <div class="card-title">
+        <span>4. 無鎖 vs. Mutex 實驗對照紀錄（自動累計每次完成結果）</span>
+        <button class="btn btn-outline btn-sm" id="btn-clear-runs">清除紀錄</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>實驗 #</th>
+              <th>同步模式</th>
+              <th>初值 / 操作</th>
+              <th>執行順序摘要</th>
+              <th>預期值</th>
+              <th>實際結果</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody">
+            <tr><td colspan="7" style="color:#94a3b8;padding:14px;">完成任一次雙執行緒模擬後，系統會自動在此記錄，方便比較「無鎖」與「Mutex」的差異。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <footer class="footer">
+    Task 2: Process Synchronization Simulator · <a href="../index.html">返回 Operating System Lab 首頁</a>
+  </footer>
+
+  <script src="./app.js"></script>
 </body>
 </html>
