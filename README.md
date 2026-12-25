@@ -1,6 +1,6 @@
 # Operating System Lab — 創意作業系統互動模擬器
 
-> **GitHub Pages 線上展示網址**：`https://lhy0720.github.io/OS-Simulator-Project/`
+> **GitHub Pages 線上展示網址**：👉 **[點此開啟 Operating System Lab 線上互動模擬器](https://lhy0720.github.io/OS-Simulator-Project/)**
 
 ---
 
@@ -43,6 +43,16 @@
 - **Task 3 — 置換理由視覺化＋分歧點跳轉＋Belady 異常圖表**：
   - 依據演算法動態切換專屬透視圖：**FIFO 排隊順位**、**LRU 的 MRU→LRU 使用順序條**、**Clock 環狀指針與 Reference Bit 掃描紀錄**。
   - 比較面板自動揪出 **FIFO 與 LRU 做出不同判斷的分歧步驟**（點擊可直接跳轉檢視）；內建 **Belady's Anomaly 檢驗圖表**，同場比較 1～6 Frames 下 FIFO 異常上升與 LRU 單調遞減的對比。
+### 系統畫面預覽
+
+**Task 1：CPU Scheduling（動態 Ready Queue 與三演算法同場比較）**
+![Task 1 模擬器畫面](./assets/task1.png)
+
+**Task 2：Process Synchronization（Race Condition 與 Producer-Consumer 死結展示）**
+![Task 2 模擬器畫面](./assets/task2.png)
+
+**Task 3：Page Replacement（FIFO / LRU / Clock 與 Belady's Anomaly 檢驗）**
+![Task 3 模擬器畫面](./assets/task3.png)
 
 ## 5. 測試紀錄（每項至少兩組）
 
@@ -79,5 +89,6 @@
   - **Task 3**：對照作業系統課本第 10 章投影片（p.45 FIFO=15、p.47 Belady F=3→9 / F=4→10、p.52 LRU=12）逐格驗算完整矩陣表，確認 Clock 指針在 Hit 時不移動、在 Fault 置換後才前移一格之正確實作。
 
 ## 7. 參考網站與來源
-- 介面互動與功能概念參考：NITK OS Simulator（僅作教學功能與視覺概念參考，本專案所有程式碼皆獨立重新撰寫，未複製外部原始碼）。
+## 7. 參考網站與來源
+- 介面互動與功能規格參考：[NITK OS Simulator v2 線上展示](https://rvbilimagga.github.io/OS-simulator-v2/)（[GitHub Repository](https://github.com/RVBilimagga/OS-simulator-v2)）——僅作教學功能與介面設計概念參考，本專案所有程式碼皆獨立重新撰寫，未複製外部原始碼。
 - 演算法與同步機制定義參考：Silberschatz, Galvin, Gagne, *Operating System Concepts (10th Edition)*。
