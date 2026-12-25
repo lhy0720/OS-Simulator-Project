@@ -12,10 +12,46 @@
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .page-header h1 { margin: 4px 0 4px; font-size: 24px; }
     .page-header p { margin: 0; color: var(--text-muted); font-size: 14.5px; }
+
+    /* Sub-module Tabs */
+    .lab-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .lab-tab {
+      flex: 1;
+      min-width: 240px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lab-tab:hover { border-color: #93c5fd; }
+    .lab-tab strong { display: block; font-size: 15px; color: var(--text); }
+    .lab-tab small { display: block; font-size: 12.2px; color: var(--text-muted); margin-top: 2px; }
+    .lab-tab.active {
+      border-color: var(--teal);
+      background: #f0fdfa;
+      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.12);
+    }
+    .lab-tab.active strong { color: #0f766e; }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     /* Mode & Controls Bar */
     .control-grid {
@@ -130,7 +166,7 @@
     /* Main 3-Column Microscope Stage */
     .stage {
       display: grid;
-      grid-template-columns: 1fr 0.95fr 1fr;
+      grid-template-columns: 1fr 1.05fr 1fr;
       gap: 16px;
       align-items: stretch;
       margin-bottom: 18px;
@@ -152,6 +188,8 @@
     }
     .thread-card.t1-theme { border-top: 5px solid #2563eb; }
     .thread-card.t2-theme { border-top: 5px solid #0d9488; }
+    .thread-card.p-theme { border-top: 5px solid #7c3aed; }
+    .thread-card.c-theme { border-top: 5px solid #ea580c; }
     .thread-card.has-lock {
       border-color: var(--emerald);
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
@@ -159,6 +197,11 @@
     .thread-card.is-blocked {
       border-color: var(--amber);
       background: #fffbeb;
+    }
+    .thread-card.is-deadlock {
+      border-color: var(--rose);
+      background: #fff1f2;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
     }
     .thread-card.is-done {
       background: #f8fafc;
@@ -171,28 +214,30 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .thread-title {
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .lock-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 8px;
       border-radius: 99px;
       background: #dcfce7;
       color: #15803d;
       border: 1px solid #86efac;
     }
 
-    /* Register Box */
+    /* Register / Actor Status Box */
     .reg-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -211,7 +256,7 @@
     .reg-label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
     .reg-val {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
       color: var(--text);
     }
@@ -234,13 +279,13 @@
       border: 1px solid var(--border);
       background: #fff;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
+      font-size: 12.8px;
       color: #334155;
       transition: all 0.15s;
+      gap: 6px;
     }
-    .inst-item.cs-line {
-      border-left: 4px solid #f59e0b;
-    }
+    .inst-item.cs-line { border-left: 4px solid #f59e0b; }
+    .inst-item.danger-line { border-left: 4px solid #e11d48; }
     .inst-item.next-inst {
       background: #eff6ff;
       border-color: var(--primary);
@@ -267,12 +312,23 @@
       border-radius: 5px;
       background: var(--surface-2);
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .step-btn-t1 { background: #2563eb; color: #fff; width: 100%; padding: 11px; font-size: 14.5px; }
     .step-btn-t1:hover:not(:disabled) { background: #1d4ed8; }
     .step-btn-t2 { background: #0d9488; color: #fff; width: 100%; padding: 11px; font-size: 14.5px; }
     .step-btn-t2:hover:not(:disabled) { background: #0f766e; }
+    .step-btn-p { background: #7c3aed; color: #fff; flex: 1; padding: 10px; font-size: 14px; }
+    .step-btn-p:hover:not(:disabled) { background: #6d28d9; }
+    .step-btn-c { background: #ea580c; color: #fff; flex: 1; padding: 10px; font-size: 14px; }
+    .step-btn-c:hover:not(:disabled) { background: #c2410c; }
+
+    .actor-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     /* Center Shared Memory & Mutex Column */
     .memory-card {
@@ -371,9 +427,106 @@
       color: #92400e;
       border: 1px solid #fcd34d;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: 11.8px;
+    }
+
+    /* Producer-Consumer Specific: Buffer Slots & Semaphores */
+    .buffer-stage {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      color: #fff;
+    }
+    .buffer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .buffer-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+      gap: 8px;
+    }
+    .buf-slot {
+      background: #1e293b;
+      border: 2px dashed #475569;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .buf-slot.filled {
+      background: linear-gradient(180deg, #0d9488, #0f766e);
+      border: 2px solid #5eead4;
+      color: #fff;
+    }
+    .buf-slot.flash-slot {
+      box-shadow: 0 0 0 3px #facc15;
+    }
+    .slot-idx { font-size: 10.5px; color: #94a3b8; font-weight: 700; }
+    .buf-slot.filled .slot-idx { color: #ccfbf1; }
+    .slot-val { font-size: 15px; font-weight: 800; margin: 2px 0; }
+    .slot-ptrs { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; min-height: 16px; }
+    .ptr-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ptr-in { background: #c4b5fd; color: #4c1d95; }
+    .ptr-out { background: #fed7aa; color: #9a3412; }
+
+    .sem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .sem-grid { grid-template-columns: 1fr; }
+    }
+    .sem-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .sem-card.sem-neg {
+      background: #fffbeb;
+      border-color: var(--amber);
+    }
+    .sem-card.sem-locked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .sem-name { font-family: monospace; font-weight: 800; font-size: 13.5px; color: var(--text); }
+    .sem-role { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .sem-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .sem-card.sem-neg .sem-val { color: var(--rose); }
+    .sem-q {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 11px;
+      color: var(--text-muted);
+      min-height: 24px;
     }
 
     /* Verdict Alert */
@@ -401,23 +554,14 @@
       color: #78350f;
     }
 
-    .toolbar-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
     /* Trace Table */
     .trace-wrap {
-      max-height: 300px;
+      max-height: 290px;
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 8px;
     }
-    .trace-wrap table td { text-align: center; font-size: 13.5px; }
+    .trace-wrap table td { text-align: center; font-size: 13.3px; }
     .trace-wrap table td.left-cell { text-align: left; }
     tr.row-lost td { background: #fff1f2 !important; color: #9f1239; font-weight: 600; }
     tr.row-blocked td { background: #fffbeb !important; color: #92400e; }
@@ -443,222 +587,412 @@
     <div class="page-header">
       <div>
         <span class="badge badge-teal">Task 2 · Process Synchronization</span>
-        <h1>程序同步與 Race Condition 顯微鏡</h1>
-        <p>把高階語言的一行 <code>counter++</code> 拆解為 <strong>LOAD → ADD → STORE</strong>，親手控制 T1、T2 的交錯順序，觀察 <strong>Lost Update</strong> 與 <strong>Mutex 鎖定</strong> 的運作原理。</p>
+        <h1>程序同步與經典同步問題實驗室</h1>
+        <p>先在「<strong>Race Condition 顯微鏡</strong>」看懂無鎖 Lost Update 與 Mutex 互斥，再切換至「<strong>Producer-Consumer</strong>」體驗 Semaphore 同步與寫反 <code>wait()</code> 順序的死結陷阱。</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <a class="btn btn-outline" href="../index.html">← 返回首頁</a>
       </div>
     </div>
 
-    <!-- Top Controls: Mode + Presets -->
-    <div class="control-grid">
-      <section class="card">
-        <div class="card-title"><span>1. 選擇同步模式與初始參數</span></div>
-        <div class="mode-switch">
-          <button class="mode-btn active-nolock" id="btn-mode-nolock">
-            <strong>🔓 無鎖模式 (No Lock)</strong>
-            <small>直接執行 LOAD / ADD / STORE，可能發生 Race Condition</small>
-          </button>
-          <button class="mode-btn" id="btn-mode-mutex">
-            <strong>🛡️ Mutex 互斥鎖模式</strong>
-            <small>進出 Critical Section 前須 LOCK / UNLOCK，保證互斥</small>
-          </button>
+    <!-- Dual-Lab Switcher -->
+    <div class="lab-tabs" role="tablist">
+      <button class="lab-tab active" id="tab-btn-counter" data-target="pane-counter">
+        <div>
+          <strong>🔬 實驗一：Race Condition 顯微鏡（counter++）</strong>
+          <small>T1 / T2 交錯執行 LOAD / ADD / STORE · 無鎖 (0→1) vs. Mutex (0→2)</small>
         </div>
-        <div class="param-row">
-          <label>
-            初值 counter =
-            <input type="number" id="init-counter" value="0" min="-99" max="99">
-          </label>
-          <label>
-            T1 操作：
-            <select id="t1-op">
-              <option value="1" selected>counter++ (+1)</option>
-              <option value="-1">counter-- (-1)</option>
-            </select>
-          </label>
-          <label>
-            T2 操作：
-            <select id="t2-op">
-              <option value="1" selected>counter++ (+1)</option>
-              <option value="-1">counter-- (-1)</option>
-            </select>
-          </label>
+        <span class="badge badge-blue">必備規格</span>
+      </button>
+      <button class="lab-tab" id="tab-btn-pc" data-target="pane-pc">
+        <div>
+          <strong>🧋 實驗二：Producer-Consumer 有限緩衝區</strong>
+          <small>3 個 Semaphore (empty / full / mutex) ＋ 寫反 wait 順序觸發 Deadlock</small>
+        </div>
+        <span class="badge badge-purple">進階創意</span>
+      </button>
+    </div>
+
+    <!-- =======================================================
+         PANE 1: Counter Race Condition & Mutex Simulator
+         ======================================================= -->
+    <div class="tab-pane active" id="pane-counter">
+      <div class="control-grid">
+        <section class="card">
+          <div class="card-title"><span>1. 選擇同步模式與初始參數</span></div>
+          <div class="mode-switch">
+            <button class="mode-btn active-nolock" id="btn-mode-nolock">
+              <strong>🔓 無鎖模式 (No Lock)</strong>
+              <small>直接執行 LOAD / ADD / STORE，可能發生 Race Condition</small>
+            </button>
+            <button class="mode-btn" id="btn-mode-mutex">
+              <strong>🛡️ Mutex 互斥鎖模式</strong>
+              <small>進出 Critical Section 前須 LOCK / UNLOCK，保證互斥</small>
+            </button>
+          </div>
+          <div class="param-row">
+            <label>
+              初值 counter =
+              <input type="number" id="init-counter" value="0" min="-99" max="99">
+            </label>
+            <label>
+              T1 操作：
+              <select id="t1-op">
+                <option value="1" selected>counter++ (+1)</option>
+                <option value="-1">counter-- (-1)</option>
+              </select>
+            </label>
+            <label>
+              T2 操作：
+              <select id="t2-op">
+                <option value="1" selected>counter++ (+1)</option>
+                <option value="-1">counter-- (-1)</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><span>2. 經典教學劇本（一鍵自動演示）</span></div>
+          <div class="demo-btns">
+            <button class="btn btn-soft btn-sm" id="demo-lost" style="background:#fff1f2;color:#be123c;border-color:#fda4af;">💥 重現 Lost Update (0 → 1)</button>
+            <button class="btn btn-soft btn-sm" id="demo-mutex" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;">🛡️ 啟用 Mutex 驗證 (0 → 2)</button>
+            <button class="btn btn-outline btn-sm" id="demo-lucky">🍀 無鎖未交錯（運氣好得 2）</button>
+            <button class="btn btn-outline btn-sm" id="demo-ch06">📚 課本 Ch06 (+1 與 -1，初值 5)</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="btn-undo" disabled>↩ 撤銷上一步</button>
+              <button class="btn btn-outline btn-sm" id="btn-reset">🔄 重置模擬</button>
+              <button class="btn btn-outline btn-sm" id="btn-stop-demo" style="display:none;color:var(--rose);border-color:#fda4af;">⏹ 停止演示</button>
+            </div>
+            <label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+              演示速度
+              <select id="demo-speed" style="padding:3px 6px;font-size:12.5px;">
+                <option value="1200">慢 (教學)</option>
+                <option value="800" selected>正常</option>
+                <option value="400">快</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="narrator" id="narrator-box" role="status" aria-live="polite">
+        <span class="narrator-step" id="narrator-step">Step 0</span>
+        <div class="narrator-text" id="narrator-text">請手動點擊下方 <strong>T1</strong> 或 <strong>T2</strong> 的執行按鈕自由交錯步驟，或點選上方「一鍵自動演示」。</div>
+      </div>
+
+      <div class="verdict-box" id="verdict-box"></div>
+
+      <section class="stage" aria-label="執行緒與共享記憶體視覺化區域">
+        <article class="thread-card t1-theme" id="card-T1">
+          <div>
+            <div class="thread-head">
+              <div class="thread-title">
+                <span style="color:#2563eb;">Thread 1 (T1)</span>
+                <span class="lock-pill" id="lock-pill-T1" style="display:none;">🔑 持有 Mutex</span>
+              </div>
+              <span class="badge badge-blue" id="state-T1">READY</span>
+            </div>
+            <div class="reg-box" id="reg-box-T1">
+              <div>
+                <div class="reg-label">區域暫存器 R1 (Local Register)</div>
+                <small style="color:#64748b;font-size:11.5px;">僅 T1 看得見的工作複本</small>
+              </div>
+              <div class="reg-val" id="reg-val-T1">—</div>
+            </div>
+            <ul class="inst-list" id="inst-list-T1"></ul>
+          </div>
+          <button class="btn step-btn-t1" id="btn-step-T1">▶ 讓 T1 執行下一步</button>
+        </article>
+
+        <article class="memory-card">
+          <div style="text-align:center;font-weight:800;font-size:14px;color:var(--text-muted);letter-spacing:0.04em;">
+            MAIN MEMORY（共享記憶體）
+          </div>
+          <div class="mem-counter-box" id="mem-counter-box">
+            <div class="mem-sub">Shared Variable: counter</div>
+            <div class="mem-num" id="shared-val">0</div>
+            <div class="mem-meta">
+              <span>初值：<strong id="meta-init">0</strong></span>
+              <span>正確預期值：<strong id="meta-expected">2</strong></span>
+            </div>
+          </div>
+          <div class="bus-flow" id="bus-flow">等待執行指令…</div>
+          <div class="mutex-panel disabled-panel" id="mutex-panel">
+            <div class="mutex-head">
+              <span id="mutex-title">🔓 Mutex 未啟用（無鎖模式）</span>
+              <span class="badge badge-gray" id="mutex-val-badge">OFF</span>
+            </div>
+            <div id="mutex-desc" style="font-size:12.8px;">
+              兩個 Thread 可隨時同時進入 Critical Section，沒有任何互斥保護。
+            </div>
+            <div class="wait-queue-box" id="wait-queue-box" style="display:none;">
+              <strong>📋 Waiting Queue（阻塞等待佇列）：</strong>
+              <div class="wq-chips" id="wq-chips">
+                <span style="color:#94a3b8;">目前無人等待</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="thread-card t2-theme" id="card-T2">
+          <div>
+            <div class="thread-head">
+              <div class="thread-title">
+                <span style="color:#0d9488;">Thread 2 (T2)</span>
+                <span class="lock-pill" id="lock-pill-T2" style="display:none;">🔑 持有 Mutex</span>
+              </div>
+              <span class="badge badge-teal" id="state-T2">READY</span>
+            </div>
+            <div class="reg-box" id="reg-box-T2">
+              <div>
+                <div class="reg-label">區域暫存器 R2 (Local Register)</div>
+                <small style="color:#64748b;font-size:11.5px;">僅 T2 看得見的工作複本</small>
+              </div>
+              <div class="reg-val" id="reg-val-T2">—</div>
+            </div>
+            <ul class="inst-list" id="inst-list-T2"></ul>
+          </div>
+          <button class="btn step-btn-t2" id="btn-step-T2">▶ 讓 T2 執行下一步</button>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>3. 逐步執行歷程表（對照課本機器指令交錯表）</span>
+          <span class="badge badge-gray" id="trace-count">0 步</span>
+        </div>
+        <div class="trace-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>執行緒</th>
+                <th>指令</th>
+                <th>R1</th>
+                <th>R2</th>
+                <th>共享 counter</th>
+                <th>Mutex 持有者</th>
+                <th style="text-align:left;">發生事件與原理說明</th>
+              </tr>
+            </thead>
+            <tbody id="trace-tbody"></tbody>
+          </table>
         </div>
       </section>
 
       <section class="card">
-        <div class="card-title"><span>2. 經典教學劇本（一鍵自動演示）</span></div>
-        <div class="demo-btns">
-          <button class="btn btn-soft btn-sm" id="demo-lost" style="background:#fff1f2;color:#be123c;border-color:#fda4af;">💥 重現 Lost Update (0 → 1)</button>
-          <button class="btn btn-soft btn-sm" id="demo-mutex" style="background:#ecfdf5;color:#047857;border-color:#6ee7b7;">🛡️ 啟用 Mutex 驗證 (0 → 2)</button>
-          <button class="btn btn-outline btn-sm" id="demo-lucky">🍀 無鎖未交錯（運氣好得 2）</button>
-          <button class="btn btn-outline btn-sm" id="demo-ch06">📚 課本 Ch06 (+1 與 -1，初值 5)</button>
+        <div class="card-title">
+          <span>4. 無鎖 vs. Mutex 實驗對照紀錄（自動累計每次完成結果）</span>
+          <button class="btn btn-outline btn-sm" id="btn-clear-runs">清除紀錄</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" id="btn-undo" disabled>↩ 撤銷上一步</button>
-            <button class="btn btn-outline btn-sm" id="btn-reset">🔄 重置模擬</button>
-            <button class="btn btn-outline btn-sm" id="btn-stop-demo" style="display:none;color:var(--rose);border-color:#fda4af;">⏹ 停止演示</button>
-          </div>
-          <label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
-            演示速度
-            <select id="demo-speed" style="padding:3px 6px;font-size:12.5px;">
-              <option value="1200">慢 (教學)</option>
-              <option value="800" selected>正常</option>
-              <option value="400">快</option>
-            </select>
-          </label>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>實驗 #</th>
+                <th>同步模式</th>
+                <th>初值 / 操作</th>
+                <th>執行順序摘要</th>
+                <th>預期值</th>
+                <th>實際結果</th>
+                <th>判定</th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
         </div>
       </section>
     </div>
 
-    <!-- Live Narrator -->
-    <div class="narrator" id="narrator-box" role="status" aria-live="polite">
-      <span class="narrator-step" id="narrator-step">Step 0</span>
-      <div class="narrator-text" id="narrator-text">請手動點擊下方 <strong>T1</strong> 或 <strong>T2</strong> 的執行按鈕自由交錯步驟，或點選上方「一鍵自動演示」。</div>
+    <!-- =======================================================
+         PANE 2: Producer-Consumer (Bounded-Buffer) Simulator
+         ======================================================= -->
+    <div class="tab-pane" id="pane-pc">
+      <div class="control-grid">
+        <section class="card">
+          <div class="card-title"><span>1. Semaphore 順序設定與緩衝區大小</span></div>
+          <div class="mode-switch">
+            <button class="mode-btn active-mutex" id="pc-mode-safe">
+              <strong>✅ 正確順序（先同步，再互斥）</strong>
+              <small>先 wait(empty/full)，再 wait(mutex) — 永遠不會死結</small>
+            </button>
+            <button class="mode-btn" id="pc-mode-deadlock">
+              <strong>💀 錯誤順序（先互斥，再同步）</strong>
+              <small>先 wait(mutex)，再 wait(empty/full) — 滿/空時觸發 Deadlock！</small>
+            </button>
+          </div>
+          <div class="param-row">
+            <label>
+              緩衝區容量 n =
+              <select id="pc-capacity">
+                <option value="2">2 格（最容易測試滿/空與死結）</option>
+                <option value="3">3 格</option>
+                <option value="4" selected>4 格（預設）</option>
+                <option value="5">5 格</option>
+                <option value="6">6 格</option>
+              </select>
+            </label>
+            <span style="font-size:12.5px;color:var(--text-muted);">初值：<code>empty = n</code>, <code>full = 0</code>, <code>mutex = 1</code></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><span>2. 經典教學劇本（一鍵自動演示）</span></div>
+          <div class="demo-btns">
+            <button class="btn btn-soft btn-sm" id="pc-demo-full" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">🚧 滿了阻塞 → 消費喚醒</button>
+            <button class="btn btn-soft btn-sm" id="pc-demo-deadlock" style="background:#fff1f2;color:#be123c;border-color:#fda4af;">💀 寫反順序：觸發 Deadlock！</button>
+            <button class="btn btn-outline btn-sm" id="pc-demo-empty">📭 空了阻塞 → 生產喚醒</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="pc-btn-undo" disabled>↩ 撤銷上一步</button>
+              <button class="btn btn-outline btn-sm" id="pc-btn-reset">🔄 重置模擬</button>
+              <button class="btn btn-outline btn-sm" id="pc-btn-stop" style="display:none;color:var(--rose);border-color:#fda4af;">⏹ 停止演示</button>
+            </div>
+            <label style="font-size:12.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;">
+              演示速度
+              <select id="pc-speed" style="padding:3px 6px;font-size:12.5px;">
+                <option value="1100">慢 (教學)</option>
+                <option value="700" selected>正常</option>
+                <option value="320">快</option>
+              </select>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- PC Narrator -->
+      <div class="narrator" id="pc-narrator-box" role="status" aria-live="polite">
+        <span class="narrator-step" id="pc-narrator-step">Step 0</span>
+        <div class="narrator-text" id="pc-narrator-text">點擊下方 <strong>Producer</strong> 或 <strong>Consumer</strong> 執行按鈕，觀察三個 Semaphore 如何協調出餐檯的「同步」與「互斥」。</div>
+      </div>
+
+      <!-- PC Deadlock Alert -->
+      <div class="verdict-box" id="pc-alert-box"></div>
+
+      <!-- PC 3-Column Stage -->
+      <section class="stage" aria-label="Producer-Consumer 互動舞台">
+        <!-- Producer Card -->
+        <article class="thread-card p-theme" id="pc-card-P">
+          <div>
+            <div class="thread-head">
+              <div class="thread-title">
+                <span style="color:#7c3aed;">👨‍🍳 Producer（生產者）</span>
+                <span class="lock-pill" id="pc-lock-P" style="display:none;">🔑 持有 mutex</span>
+              </div>
+              <span class="badge badge-purple" id="pc-state-P">READY</span>
+            </div>
+
+            <div class="reg-box" id="pc-box-P">
+              <div>
+                <div class="reg-label">準備放入的商品 / 累計產出</div>
+                <small style="color:#64748b;font-size:11.5px;">放入後會將 in 指標前進一格</small>
+              </div>
+              <div class="reg-val" id="pc-val-P">🧋#1 <small style="font-size:12px;color:#64748b;">(已產 0)</small></div>
+            </div>
+
+            <ul class="inst-list" id="pc-inst-P"></ul>
+          </div>
+          <div class="actor-btn-row">
+            <button class="btn step-btn-p" id="pc-step-P">▶ Producer 走一步</button>
+            <button class="btn btn-outline btn-sm" id="pc-cycle-P" title="自動連續執行直到完成本輪或阻塞">⏩ 跑完本輪</button>
+          </div>
+        </article>
+
+        <!-- Center Bounded Buffer + 3 Semaphores -->
+        <article class="memory-card">
+          <div style="text-align:center;font-weight:800;font-size:14px;color:var(--text-muted);letter-spacing:0.04em;">
+            BOUNDED BUFFER（手搖飲出餐檯）＆ SEMAPHORES
+          </div>
+
+          <div class="buffer-stage">
+            <div class="buffer-header">
+              <span>緩衝區使用量：<strong id="pc-buf-count" style="color:#5eead4;">0 / 4</strong></span>
+              <span>指標：<code>in=<span id="pc-in-idx">0</span></code> ｜ <code>out=<span id="pc-out-idx">0</span></code></span>
+            </div>
+            <div class="buffer-slots" id="pc-buffer-slots"></div>
+          </div>
+
+          <div class="bus-flow" id="pc-flow">等待 Producer 或 Consumer 執行…</div>
+
+          <div class="sem-grid">
+            <div class="sem-card" id="sem-card-empty">
+              <div class="sem-name">empty</div>
+              <div class="sem-role">剩餘空位數（同步）</div>
+              <div class="sem-val" id="sem-val-empty">4</div>
+              <div class="sem-q" id="sem-q-empty">佇列：空</div>
+            </div>
+            <div class="sem-card" id="sem-card-full">
+              <div class="sem-name">full</div>
+              <div class="sem-role">已有商品數（同步）</div>
+              <div class="sem-val" id="sem-val-full">0</div>
+              <div class="sem-q" id="sem-q-full">佇列：空</div>
+            </div>
+            <div class="sem-card" id="sem-card-mutex">
+              <div class="sem-name">mutex</div>
+              <div class="sem-role">出餐檯互斥鎖</div>
+              <div class="sem-val" id="sem-val-mutex">1</div>
+              <div class="sem-q" id="sem-q-mutex">持有：無</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Consumer Card -->
+        <article class="thread-card c-theme" id="pc-card-C">
+          <div>
+            <div class="thread-head">
+              <div class="thread-title">
+                <span style="color:#ea580c;">🧑‍💻 Consumer（消費者）</span>
+                <span class="lock-pill" id="pc-lock-C" style="display:none;">🔑 持有 mutex</span>
+              </div>
+              <span class="badge badge-amber" id="pc-state-C">READY</span>
+            </div>
+
+            <div class="reg-box" id="pc-box-C">
+              <div>
+                <div class="reg-label">最近取出的商品 / 累計消費</div>
+                <small style="color:#64748b;font-size:11.5px;">取出後會將 out 指標前進一格</small>
+              </div>
+              <div class="reg-val" id="pc-val-C">— <small style="font-size:12px;color:#64748b;">(已拿 0)</small></div>
+            </div>
+
+            <ul class="inst-list" id="pc-inst-C"></ul>
+          </div>
+          <div class="actor-btn-row">
+            <button class="btn step-btn-c" id="pc-step-C">▶ Consumer 走一步</button>
+            <button class="btn btn-outline btn-sm" id="pc-cycle-C" title="自動連續執行直到完成本輪或阻塞">⏩ 跑完本輪</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- PC Trace Table -->
+      <section class="card">
+        <div class="card-title">
+          <span>3. Producer-Consumer 執行歷程表（採 Ch06/Ch07 Blocking Semaphore 定義：|負值| = 排隊人數）</span>
+          <span class="badge badge-gray" id="pc-trace-count">0 步</span>
+        </div>
+        <div class="trace-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>角色</th>
+                <th>執行指令</th>
+                <th>empty</th>
+                <th>full</th>
+                <th>mutex</th>
+                <th>檯面數</th>
+                <th style="text-align:left;">事件與 OS 原理說明</th>
+              </tr>
+            </thead>
+            <tbody id="pc-trace-tbody"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
-
-    <!-- Final Verdict Banner -->
-    <div class="verdict-box" id="verdict-box"></div>
-
-    <!-- 3-Column Interactive Stage -->
-    <section class="stage" aria-label="執行緒與共享記憶體視覺化區域">
-      <!-- Thread 1 -->
-      <article class="thread-card t1-theme" id="card-T1">
-        <div>
-          <div class="thread-head">
-            <div class="thread-title">
-              <span style="color:#2563eb;">Thread 1 (T1)</span>
-              <span class="lock-pill" id="lock-pill-T1" style="display:none;">🔑 持有 Mutex</span>
-            </div>
-            <span class="badge badge-blue" id="state-T1">READY</span>
-          </div>
-
-          <div class="reg-box" id="reg-box-T1">
-            <div>
-              <div class="reg-label">區域暫存器 R1 (Local Register)</div>
-              <small style="color:#64748b;font-size:11.5px;">僅 T1 看得見的工作複本</small>
-            </div>
-            <div class="reg-val" id="reg-val-T1">—</div>
-          </div>
-
-          <ul class="inst-list" id="inst-list-T1"></ul>
-        </div>
-        <button class="btn step-btn-t1" id="btn-step-T1">▶ 讓 T1 執行下一步</button>
-      </article>
-
-      <!-- Shared Memory & Mutex Gate -->
-      <article class="memory-card">
-        <div style="text-align:center;font-weight:800;font-size:14px;color:var(--text-muted);letter-spacing:0.04em;">
-          MAIN MEMORY（共享記憶體）
-        </div>
-
-        <div class="mem-counter-box" id="mem-counter-box">
-          <div class="mem-sub">Shared Variable: counter</div>
-          <div class="mem-num" id="shared-val">0</div>
-          <div class="mem-meta">
-            <span>初值：<strong id="meta-init">0</strong></span>
-            <span>正確預期值：<strong id="meta-expected">2</strong></span>
-          </div>
-        </div>
-
-        <div class="bus-flow" id="bus-flow">等待執行指令…</div>
-
-        <div class="mutex-panel disabled-panel" id="mutex-panel">
-          <div class="mutex-head">
-            <span id="mutex-title">🔓 Mutex 未啟用（無鎖模式）</span>
-            <span class="badge badge-gray" id="mutex-val-badge">OFF</span>
-          </div>
-          <div id="mutex-desc" style="font-size:12.8px;">
-            兩個 Thread 可隨時同時進入 Critical Section，沒有任何互斥保護。
-          </div>
-          <div class="wait-queue-box" id="wait-queue-box" style="display:none;">
-            <strong>📋 Waiting Queue（阻塞等待佇列）：</strong>
-            <div class="wq-chips" id="wq-chips">
-              <span style="color:#94a3b8;">目前無人等待</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- Thread 2 -->
-      <article class="thread-card t2-theme" id="card-T2">
-        <div>
-          <div class="thread-head">
-            <div class="thread-title">
-              <span style="color:#0d9488;">Thread 2 (T2)</span>
-              <span class="lock-pill" id="lock-pill-T2" style="display:none;">🔑 持有 Mutex</span>
-            </div>
-            <span class="badge badge-teal" id="state-T2">READY</span>
-          </div>
-
-          <div class="reg-box" id="reg-box-T2">
-            <div>
-              <div class="reg-label">區域暫存器 R2 (Local Register)</div>
-              <small style="color:#64748b;font-size:11.5px;">僅 T2 看得見的工作複本</small>
-            </div>
-            <div class="reg-val" id="reg-val-T2">—</div>
-          </div>
-
-          <ul class="inst-list" id="inst-list-T2"></ul>
-        </div>
-        <button class="btn step-btn-t2" id="btn-step-T2">▶ 讓 T2 執行下一步</button>
-      </article>
-    </section>
-
-    <!-- Execution Trace Log -->
-    <section class="card">
-      <div class="card-title">
-        <span>3. 逐步執行歷程表（對照課本機器指令交錯表）</span>
-        <span class="badge badge-gray" id="trace-count">0 步</span>
-      </div>
-      <div class="trace-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Step</th>
-              <th>執行緒</th>
-              <th>指令</th>
-              <th>R1</th>
-              <th>R2</th>
-              <th>共享 counter</th>
-              <th>Mutex 持有者</th>
-              <th style="text-align:left;">發生事件與原理說明</th>
-            </tr>
-          </thead>
-          <tbody id="trace-tbody">
-            <tr><td colspan="8" style="color:#94a3b8;padding:18px;">尚未開始執行，請點擊上方 T1 或 T2 執行第一步。</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Experiment Comparison Log -->
-    <section class="card">
-      <div class="card-title">
-        <span>4. 無鎖 vs. Mutex 實驗對照紀錄（自動累計每次完成結果）</span>
-        <button class="btn btn-outline btn-sm" id="btn-clear-runs">清除紀錄</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>實驗 #</th>
-              <th>同步模式</th>
-              <th>初值 / 操作</th>
-              <th>執行順序摘要</th>
-              <th>預期值</th>
-              <th>實際結果</th>
-              <th>判定</th>
-            </tr>
-          </thead>
-          <tbody id="runs-tbody">
-            <tr><td colspan="7" style="color:#94a3b8;padding:14px;">完成任一次雙執行緒模擬後，系統會自動在此記錄，方便比較「無鎖」與「Mutex」的差異。</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
@@ -666,5 +1000,6 @@
   </footer>
 
   <script src="./app.js"></script>
+  <script src="./pc.js"></script>
 </body>
 </html>
